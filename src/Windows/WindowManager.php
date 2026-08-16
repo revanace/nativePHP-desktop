@@ -97,6 +97,22 @@ class WindowManager implements WindowManagerContract
         ]);
     }
 
+    public function resizable($resizable = true, $id = null): void
+    {
+        $this->client->post('window/resizable', [
+            'id' => $id ?? $this->detectId(),
+            'resizable' => $resizable,
+        ]);
+    }
+
+    public function fullscreen($fullscreen = true, $id = null): void
+    {
+        $this->client->post('window/fullscreen', [
+            'id' => $id ?? $this->detectId(),
+            'fullscreen' => $fullscreen,
+        ]);
+    }
+
     public function maximize($id = null): void
     {
         $this->client->post('window/maximize', [

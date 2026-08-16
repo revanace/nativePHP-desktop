@@ -152,6 +152,22 @@ router.post('/always-on-top', (req, res) => {
     res.sendStatus(200);
 });
 
+router.post('/resizable', (req, res) => {
+    const { id, resizable } = req.body;
+
+    state.windows[id]?.setResizable(resizable);
+
+    res.sendStatus(200);
+});
+
+router.post('/fullscreen', (req, res) => {
+    const { id, fullscreen } = req.body;
+
+    state.windows[id]?.setFullScreen(fullscreen);
+
+    res.sendStatus(200);
+});
+
 router.get('/current', (req, res) => {
     // Find the current window object
     const currentWindow = Object.values(state.windows).find(

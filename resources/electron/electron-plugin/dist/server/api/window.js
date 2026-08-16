@@ -111,6 +111,18 @@ router.post('/always-on-top', (req, res) => {
     (_a = state.windows[id]) === null || _a === void 0 ? void 0 : _a.setAlwaysOnTop(alwaysOnTop);
     res.sendStatus(200);
 });
+router.post('/resizable', (req, res) => {
+    var _a;
+    const { id, resizable } = req.body;
+    (_a = state.windows[id]) === null || _a === void 0 ? void 0 : _a.setResizable(resizable);
+    res.sendStatus(200);
+});
+router.post('/fullscreen', (req, res) => {
+    var _a;
+    const { id, fullscreen } = req.body;
+    (_a = state.windows[id]) === null || _a === void 0 ? void 0 : _a.setFullScreen(fullscreen);
+    res.sendStatus(200);
+});
 router.get('/current', (req, res) => {
     const currentWindow = Object.values(state.windows).find((window) => window.id === BrowserWindow.getFocusedWindow().id);
     const id = Object.keys(state.windows).find((key) => state.windows[key] === currentWindow);
