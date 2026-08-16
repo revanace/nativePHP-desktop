@@ -118,10 +118,24 @@ router.post('/resizable', (req, res) => {
     res.sendStatus(200);
 });
 router.post('/fullscreen', (req, res) => {
-    var _a;
     const { id, fullscreen } = req.body;
-    (_a = state.windows[id]) === null || _a === void 0 ? void 0 : _a.setFullScreen(fullscreen);
-    res.sendStatus(200);
+    const win = state.windows[id];
+    if (!win || win.isFullScreen() === fullscreen) {
+        res.sendStatus(200);
+        return;
+    }
+    const timeout = setTimeout(() => res.sendStatus(200), 2000);
+    const respond = () => {
+        clearTimeout(timeout);
+        res.sendStatus(200);
+    };
+    if (fullscreen) {
+        win.once('enter-full-screen', respond);
+    }
+    else {
+        win.once('leave-full-screen', respond);
+    }
+    win.setFullScreen(fullscreen);
 });
 router.get('/current', (req, res) => {
     const currentWindow = Object.values(state.windows).find((window) => window.id === BrowserWindow.getFocusedWindow().id);

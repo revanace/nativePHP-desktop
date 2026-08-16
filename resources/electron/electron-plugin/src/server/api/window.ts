@@ -162,10 +162,33 @@ router.post('/resizable', (req, res) => {
 
 router.post('/fullscreen', (req, res) => {
     const { id, fullscreen } = req.body;
+    const win = state.windows[id];
 
-    state.windows[id]?.setFullScreen(fullscreen);
+    if (!win || win.isFullScreen() === fullscreen) {
+        res.sendStatus(200);
+        return;
+    }
 
-    res.sendStatus(200);
+    // setFullScreen() returns before the OS-level transition actually
+    // finishes (there's a compositor/animation delay), so callers issuing
+    // another window call right after this responds would race against
+    // it. Wait for the matching event so the response — and whatever the
+    // caller does next — only happens once the transition is truly done.
+    // The timeout is a safety net in case the window is destroyed
+    // mid-transition and the event never fires.
+    const timeout = setTimeout(() => res.sendStatus(200), 2000);
+    const respond = () => {
+        clearTimeout(timeout);
+        res.sendStatus(200);
+    };
+
+    if (fullscreen) {
+        win.once('enter-full-screen', respond);
+    } else {
+        win.once('leave-full-screen', respond);
+    }
+
+    win.setFullScreen(fullscreen);
 });
 
 router.get('/current', (req, res) => {
